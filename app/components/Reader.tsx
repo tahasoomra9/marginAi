@@ -1,16 +1,21 @@
 "use client";
 
 import { useState } from "react";
+import dynamic from "next/dynamic";
+
+const PdfViewer = dynamic(() => import("./PdfViewer"), { ssr: false });
 
 export default function Reader() {
   const [selectedText, setSelectedText] = useState("");
   const [explanation, setExplanation] = useState("");
+  const [pdfFile, setPdfFile] = useState<File| null>(null);
 
   function handleMouseUp() {
     setTimeout(() => {
       const highlightedText = window.getSelection()?.toString().trim() ?? "";
       setSelectedText(highlightedText);
     }, 0);
+
   }
 
   async function handleExplain() {
@@ -24,17 +29,33 @@ export default function Reader() {
     setExplanation(data.explanation);
   }
 
-  return (
-    <div>
-      <p onMouseUp={handleMouseUp}>Did Sherlock Holmes kill Professor Moriarty</p>
+return (
+  <div>
+    <input
+      type="file"
+      accept=".pdf,application/pdf"
+      onChange={(e) => {
+        const file = e.target.files?.[0];
 
-      {selectedText && (
-        <div>
-          <p>You Highlighted: {selectedText}</p>
-          <button onClick={handleExplain}>Explain</button>
-          {explanation && <p>{explanation}</p>}
-        </div>
-      )}
+        if (file) {
+          setPdfFile(file);
+        }
+      }}
+    />
+
+    <div onMouseUp={handleMouseUp}>
+      {pdfFile && <PdfViewer file={pdfFile} />}
     </div>
-  );
+
+    {selectedText && (
+      <div>
+        <p>You Highlighted: {selectedText}</p>
+
+        <button onClick={handleExplain}>Explain</button>
+
+        {explanation && <p>{explanation}</p>}
+      </div>
+    )}
+  </div>
+);
 }
