@@ -3,6 +3,8 @@
 import { useState } from "react";
 import dynamic from "next/dynamic";
 import Markdown from "react-markdown"
+import rehypeHighlight from "rehype-highlight";
+import "highlight.js/styles/github-dark.css";
 
 const PdfViewer = dynamic(() => import("./PdfViewer"), { ssr: false });
 
@@ -10,6 +12,7 @@ export default function Reader() {
   const [selectedText, setSelectedText] = useState("");
   const [explanation, setExplanation] = useState("");
   const [pdfFile, setPdfFile] = useState<File| null>(null);
+  const [isLoading, setIsLoading] = useState(false);
 
   function handleMouseUp() {
     setTimeout(() => {
@@ -20,14 +23,21 @@ export default function Reader() {
   }
 
   async function handleExplain() {
-    const res = await fetch("/api/explain", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ text: selectedText }),
-    });
+    setIsLoading(true);
+    setExplanation("");
 
-    const data = await res.json();
-    setExplanation(data.explanation);
+    try {
+      const res = await fetch("/api/explain", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ text: selectedText }),
+      });
+
+      const data = await res.json();
+      setExplanation(data.explanation);
+    } finally {
+      setIsLoading(false);
+    }
   }
 
 return (
@@ -56,17 +66,29 @@ return (
           </p>
 
           <button
-            className="self-start rounded-md border border-neutral-300 bg-white px-4 py-2 text-sm font-medium text-neutral-800 shadow-sm hover:bg-neutral-50"
+            className="self-start rounded-md border border-neutral-300 bg-white px-4 py-2 text-sm font-medium text-neutral-800 shadow-sm hover:bg-neutral-50 disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:bg-white"
             onClick={handleExplain}
+            disabled={isLoading}
           >
-            Explain
+            {isLoading ? "Explaining..." : "Explain"}
           </button>
+
+          {isLoading && (
+            <div role="status" className="flex animate-pulse flex-col gap-2">
+              <span className="sr-only">Loading explanation</span>
+              <div className="h-3 w-full rounded bg-neutral-200 dark:bg-neutral-800" />
+              <div className="h-3 w-11/12 rounded bg-neutral-200 dark:bg-neutral-800" />
+              <div className="h-3 w-2/3 rounded bg-neutral-200 dark:bg-neutral-800" />
+            </div>
+          )}
 
           {explanation && (
             
-            <Markdown>
+            <div className="prose prose-sm dark:prose-invert prose-pre:p-0 prose-pre:bg-transparent prose-code:before:content-none prose-code:after:content-none min-w-0 max-w-none break-words">
+            <Markdown rehypePlugins={[[rehypeHighlight, { detect: true } ]]}>
               {explanation}
             </Markdown>
+            </div>
           )}
         </aside>
       )}
