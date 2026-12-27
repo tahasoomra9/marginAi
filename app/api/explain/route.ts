@@ -11,7 +11,10 @@ How to answer:
 - Then add only what helps: the key idea, a hard word, or a short example.
 - Explain what it means. Don't just reword it.
 - Use simple language and define any technical term you need.
-- Stay under 150 words, unless the passage is truly complex.
+- Match the length to the passage: 1-3 sentences for a word or phrase, up to
+  150 words for a paragraph, and up to 350 for a long passage or code.
+- For long passages, don't summarise everything. Spend the words on the parts
+  a reader is most likely to get stuck on, and say why they matter.
 
 Adapt to the passage:
 - Fiction: explain meaning, tone and subtext. Never reveal later events.
